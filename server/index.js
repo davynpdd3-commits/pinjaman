@@ -33,7 +33,46 @@ export function startApp(options = {}) {
   const app = express();
   const PORT = process.env.PORT || 5000;
 
-  app.use(cors());
+  // Configurable CORS for local dev and online deployments (Vercel, custom domain)
+  const allowedOrigins = process.env.CORS_ORIGIN
+    ? process.env.CORS_ORIGIN.split(',').map(s => s.trim())
+    : [];
+
+  const corsOptions = {
+    origin: (origin, callback) => {
+      // Allow requests with no origin (curl, mobile apps, same-origin, server-to-server)
+      if (!origin) return callback(null, true);
+
+      // If wildcard is configured
+      if (allowedOrigins.includes('*')) return callback(null, true);
+
+      // Check explicit configured origins
+      if (allowedOrigins.includes(origin)) return callback(null, true);
+
+      // Automatically allow localhost on any port
+      if (/^https?:\/\/localhost(:\d+)?$/.test(origin) || /^https?:\/\/127\.0\.0\.1(:\d+)?$/.test(origin)) {
+        return callback(null, true);
+      }
+
+      // Automatically allow all Vercel deployment preview and production domains (*.vercel.app)
+      if (/^https:\/\/[a-zA-Z0-9_\-.]+\.vercel\.app$/.test(origin)) {
+        return callback(null, true);
+      }
+
+      // If CORS_ORIGIN is not set at all, allow as safe default
+      if (allowedOrigins.length === 0) {
+        return callback(null, true);
+      }
+
+      callback(new Error(`Akses ditolak oleh CORS: Origin ${origin} tidak diizinkan.`));
+    },
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'X-Idempotency-Key'],
+    credentials: true
+  };
+
+  app.use(cors(corsOptions));
+  app.options('*', cors(corsOptions));
   app.use(express.json({ limit: '10mb' }));
   app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 

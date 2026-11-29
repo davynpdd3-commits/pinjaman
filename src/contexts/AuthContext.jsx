@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { apiRequest } from '../utils/api';
+import { apiRequest, BASE_URL } from '../utils/api';
 
 const AuthContext = createContext(null);
 
@@ -49,7 +49,8 @@ export function AuthProvider({ children }) {
 
     let eventSource;
     try {
-      eventSource = new EventSource('/api/sync/events');
+      const sseUrl = BASE_URL ? `${BASE_URL}/api/sync/events` : '/api/sync/events';
+      eventSource = new EventSource(sseUrl);
 
       eventSource.onopen = () => {
         setSyncStatus('online');

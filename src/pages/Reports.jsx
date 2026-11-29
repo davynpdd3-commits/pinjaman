@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useCompany } from '../contexts/CompanyContext';
-import { apiRequest } from '../utils/api';
+import { apiRequest, BASE_URL } from '../utils/api';
 import { formatRupiah, formatDateTime, formatDate } from '../utils/formatters';
 import {
   FileSpreadsheet,
@@ -35,7 +35,7 @@ export function Reports() {
   const handleDownloadExcel = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/reports/excel', {
+      const response = await fetch(`${BASE_URL}/api/reports/excel`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }

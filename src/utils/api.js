@@ -1,4 +1,6 @@
-const BASE_URL = '';
+// Read VITE_API_URL if configured (e.g. in Vercel production), or fall back to empty string for local Vite proxy
+const rawApiUrl = import.meta.env.VITE_API_URL || '';
+export const BASE_URL = rawApiUrl.replace(/\/+$/, '');
 
 export async function apiRequest(endpoint, options = {}) {
   const token = localStorage.getItem('token');
@@ -13,7 +15,11 @@ export async function apiRequest(endpoint, options = {}) {
   }
 
   try {
-    const res = await fetch(`${BASE_URL}${endpoint}`, {
+    const url = endpoint.startsWith('http://') || endpoint.startsWith('https://')
+      ? endpoint
+      : `${BASE_URL}${endpoint}`;
+
+    const res = await fetch(url, {
       ...options,
       headers
     });
@@ -53,17 +59,25 @@ export async function apiRequest(endpoint, options = {}) {
 }
 
 /**
- * Appends JWT token to protected /uploads/* file URLs for <img> and document links.
+ * Appends JWT token to protected /uploads/* file URLs for <img> and document links,
+ * and prepends BASE_URL if configured for remote backend deployments.
  */
 export function getAuthenticatedFileUrl(filePath) {
   if (!filePath) return '';
-  if (!filePath.startsWith('/uploads/') || filePath.startsWith('/uploads/logo_')) {
+  if (filePath.startsWith('http://') || filePath.startsWith('https://')) {
     return filePath;
   }
+
+  const fullUrl = (BASE_URL && filePath.startsWith('/')) ? `${BASE_URL}${filePath}` : filePath;
+
+  if (!filePath.startsWith('/uploads/') || filePath.startsWith('/uploads/logo_')) {
+    return fullUrl;
+  }
+
   const token = localStorage.getItem('token');
-  if (!token) return filePath;
-  const sep = filePath.includes('?') ? '&' : '?';
-  return `${filePath}${sep}token=${encodeURIComponent(token)}`;
+  if (!token) return fullUrl;
+  const sep = fullUrl.includes('?') ? '&' : '?';
+  return `${fullUrl}${sep}token=${encodeURIComponent(token)}`;
 }
 
 /**

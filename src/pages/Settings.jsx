@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useCompany } from '../contexts/CompanyContext';
-import { apiRequest } from '../utils/api';
+import { apiRequest, BASE_URL } from '../utils/api';
 import { formatDateTime } from '../utils/formatters';
 import { Modal } from '../components/Modal';
 import { FinancialRulesSettings } from '../components/FinancialRulesSettings';
@@ -153,7 +153,7 @@ export function Settings() {
   const handleDownloadBackup = async (filename) => {
     try {
       const token = localStorage.getItem('token');
-      const res = await fetch(`/api/backup/download/${encodeURIComponent(filename)}`, {
+      const res = await fetch(`${BASE_URL}/api/backup/download/${encodeURIComponent(filename)}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (!res.ok) throw new Error('Gagal mengunduh file backup.');
