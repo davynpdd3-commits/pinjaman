@@ -1,6 +1,8 @@
-// Read VITE_API_URL if configured (e.g. in Vercel production), or fall back to empty string for local Vite proxy
-const rawApiUrl = import.meta.env.VITE_API_URL || '';
-export const BASE_URL = rawApiUrl.replace(/\/+$/, '');
+// Read VITE_API_URL if configured (e.g. in Vercel production), trim whitespace and remove trailing slash
+const rawApiUrl = (import.meta.env.VITE_API_URL || '').trim();
+// Fallback backend URL for production when VITE_API_URL is not set
+const fallbackUrl = import.meta.env.PROD ? 'https://pinjaman-production-853002f9.up.railway.app' : '';
+export const BASE_URL = rawApiUrl.replace(/\/+$/, '') || fallbackUrl;
 
 export async function apiRequest(endpoint, options = {}) {
   const token = localStorage.getItem('token');
