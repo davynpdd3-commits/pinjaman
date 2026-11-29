@@ -1,0 +1,30 @@
+{
+  "name": "CASH URGENT SERVICE - Sistem Operasional",
+  "short_name": "Cash Urgent",
+  "description": "Sistem Informasi Manajemen Operasional CASH URGENT SERVICE",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F5F0E8",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "/logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
