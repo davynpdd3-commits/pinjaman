@@ -26,7 +26,7 @@ export function AuthProvider({ children }) {
       }
 
       try {
-        const res = await apiRequest('/api/auth/me');
+        const res = await apiRequest(BASE_URL ? `${BASE_URL}/api/auth/me` : '/api/auth/me');
         if (res.user) {
           setUser(res.user);
           localStorage.setItem('user', JSON.stringify(res.user));
@@ -83,7 +83,7 @@ export function AuthProvider({ children }) {
   }, [user]);
 
   const login = async (username, password) => {
-    const res = await apiRequest('/api/auth/login', {
+    const res = await apiRequest(BASE_URL ? `${BASE_URL}/api/auth/login` : '/api/auth/login', {
       method: 'POST',
       body: JSON.stringify({ username, password })
     });
@@ -96,7 +96,7 @@ export function AuthProvider({ children }) {
 
   const logout = async () => {
     try {
-      await apiRequest('/api/auth/logout', { method: 'POST' });
+      await apiRequest(BASE_URL ? `${BASE_URL}/api/auth/logout` : '/api/auth/logout', { method: 'POST' });
     } catch {}
     localStorage.removeItem('token');
     localStorage.removeItem('user');
